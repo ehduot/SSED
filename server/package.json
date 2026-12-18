@@ -1,0 +1,17 @@
+{
+    "name": "secure-file-upload",
+    "version": "1.0.0",
+    "description": "Sichere Datei-Verwaltung mit ClamAV",
+    "type": "module",
+    "scripts": {
+        "start": "node server.js"
+    },
+    "dependencies": {
+        "ajv": "^8.17.1",
+        "ajv-formats": "^3.0.1",
+        "express": "^5.1.0",
+        "joi": "^17.13.3",
+        "multer": "^2.0.2",
+        "file-type": "^21.0.0"
+    }
+}

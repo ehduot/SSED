@@ -1,0 +1,33 @@
+
+services:
+
+  server:
+    build: ./server
+    container_name: upload-server
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./storage:/app/storage
+    depends_on:
+      - clamav
+    networks:
+      - secure-network
+    restart: unless-stopped
+
+  clamav:
+    image: clamav/clamav:stable
+    container_name: virus-scanner
+    expose:
+      - "3310"
+    volumes:
+      - clamav-db:/var/lib/clamav
+    networks:
+      - secure-network
+    restart: unless-stopped
+
+networks:
+  secure-network:
+    driver: bridge
+
+volumes:
+  clamav-db:

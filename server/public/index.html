@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sicherer Datei-Upload</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            margin: 0;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #2563eb;
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        pre {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            background: #f1f5f9;
+            padding: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Sicherer Datei-Upload</h1>
+
+    <p>
+        Lade deine JPG-, PNG- oder PDF-Dateien
+        sicher auf den Server hoch.
+    </p>
+
+    <form id="uploadForm">
+
+        <label>Titel:</label>
+        <input
+            type="text"
+            id="title"
+            maxlength="100"
+            required
+        >
+
+        <label>Beschreibung:</label>
+        <textarea
+            id="description"
+            maxlength="500"
+            required
+        ></textarea>
+
+        <label>Dateien auswählen:</label>
+        <input
+            type="file"
+            id="files"
+            accept=".jpg,.jpeg,.png,.pdf"
+            multiple
+            required
+        >
+
+        <button type="submit">
+            Dateien hochladen
+        </button>
+
+    </form>
+
+    <h3>Serverantwort:</h3>
+    <pre id="result">Noch kein Upload durchgeführt.</pre>
+
+</div>
+
+<script>
+    document.getElementById("uploadForm")
+        .addEventListener("submit", async (event) => {
+
+            event.preventDefault();
+
+            const result = document.getElementById("result");
+            const files = document.getElementById("files").files;
+
+            const metadata = {
+                title: document.getElementById("title").value,
+                description: document.getElementById("description").value
+            };
+
+            const formData = new FormData();
+
+            formData.append("metadata", JSON.stringify(metadata));
+
+            for (const file of files) {
+                formData.append("files", file);
+            }
+
+            result.textContent = "Dateien werden überprüft...";
+
+            try {
+                const response = await fetch("/upload", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                result.textContent = JSON.stringify(data, null, 2);
+
+            } catch (error) {
+                result.textContent =
+                    "Fehler beim Upload: " + error.message;
+            }
+        });
+</script>
+
+</body>
+</html>
